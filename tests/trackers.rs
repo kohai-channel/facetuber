@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use facetuber::{Picture, Shape, Tracker};
+use facetuber::{Hand, Hands, Picture, Shape, Tracker};
 
 const WIDTH: usize = 820;
 const HEIGHT: usize = 1024;
@@ -13,6 +13,9 @@ const GOOGLE_MARKS: [(usize, [f32; 2]); 5] = [
 ];
 const GOOGLE_YAW: f32 = 1.87;
 const GOOGLE_ROLL: f32 = -0.90;
+const WRIST: usize = 0;
+const INDEX_TIP: usize = 8;
+const PINKY_TIP: usize = 20;
 
 fn local(file: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -49,4 +52,65 @@ fn finds_no_face_in_the_dark() {
     let picture = Picture::new(&rgb, WIDTH, HEIGHT).unwrap();
     let mut tracker = Tracker::open(&local("libtensorflowlite_c.so")).unwrap();
     assert!(tracker.track(&picture).is_none());
+}
+
+fn settled(file: &str, width: usize, height: usize) -> Vec<(bool, [[f32; 2]; 3], [f32; 5])> {
+    let rgb = std::fs::read(local(file)).unwrap();
+    let picture = Picture::new(&rgb, width, height).unwrap();
+    let mut hands = Hands::open(&local("libtensorflowlite_c.so")).unwrap();
+    let found = (0..6).fold(Vec::new(), |_, _| hands.track(&picture));
+    let read = |hand: &Hand| {
+        let at = |mark: usize| {
+            let [x, y, _] = hand.marks[mark];
+            [x / width as f32, y / height as f32]
+        };
+        let marks = [WRIST, INDEX_TIP, PINKY_TIP].map(at);
+        (hand.right, marks, hand.fingers())
+    };
+    found.iter().map(read).collect()
+}
+
+fn close(found: [[f32; 2]; 3], google: [[f32; 2]; 3]) -> bool {
+    let mut pairs = found.as_flattened().iter().zip(google.as_flattened());
+    pairs.all(|(a, b)| (a - b).abs() < 0.008)
+}
+
+#[test]
+#[ignore = "needs local/libtensorflowlite_c.so and local/victory.rgb"]
+fn matches_google_on_a_victory_sign() {
+    let hands = settled("victory.rgb", 342, 362);
+    let [(right, marks, fingers)] = hands[..] else {
+        panic!("{} hands", hands.len());
+    };
+    let google = [[0.5277, 0.8013], [0.587, 0.1725], [0.3961, 0.6124]];
+    assert!(right && close(marks, google), "{marks:?}");
+    assert!(fingers[1] > 0.9 && fingers[2] > 0.9, "{fingers:?}");
+    assert!(fingers[3] < 0.1 && fingers[4] < 0.1, "{fingers:?}");
+}
+
+#[test]
+#[ignore = "needs local/libtensorflowlite_c.so and local/left_hands.rgb"]
+fn follows_two_left_hands() {
+    let hands = settled("left_hands.rgb", 720, 382);
+    let [(false, down, _), (false, up, _)] = hands[..] else {
+        panic!("{hands:?}");
+    };
+    let (up, down) = if up[0][1] < down[0][1] {
+        (down, up)
+    } else {
+        (up, down)
+    };
+    let google_up = [[0.1861, 0.9432], [0.3586, 0.1376], [0.0976, 0.2332]];
+    let google_down = [[0.8126, 0.0547], [0.6405, 0.8602], [0.9013, 0.7646]];
+    assert!(close(up, google_up), "{up:?}");
+    assert!(close(down, google_down), "{down:?}");
+}
+
+#[test]
+#[ignore = "needs local/libtensorflowlite_c.so"]
+fn finds_no_hand_in_the_dark() {
+    let rgb = vec![0; 64 * 48 * 3];
+    let picture = Picture::new(&rgb, 64, 48).unwrap();
+    let mut hands = Hands::open(&local("libtensorflowlite_c.so")).unwrap();
+    assert!(hands.track(&picture).is_empty());
 }

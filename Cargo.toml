@@ -3,7 +3,7 @@ name = "facetuber"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
-description = "Face points, gestures and head angles from a camera picture"
+description = "Face points, gestures, head angles and hands from a camera picture"
 
 [dependencies]
 libc = "0.2"
