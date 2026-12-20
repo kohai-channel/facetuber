@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Face points, gestures, head angles and hands from a camera picture"
+keywords = ["vtuber", "face-tracking", "hand-tracking"]
+categories = ["computer-vision"]
 
 [dependencies]
 libc = "0.2"
