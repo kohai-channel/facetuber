@@ -19,6 +19,13 @@ pub(crate) enum Edge {
 
 pub(crate) type Bounds = [f32; 4];
 
+pub(crate) fn overlap(a: Bounds, b: Bounds) -> f32 {
+    let across = (a[2].min(b[2]) - a[0].max(b[0])).max(0.0);
+    let down = (a[3].min(b[3]) - a[1].max(b[1])).max(0.0);
+    let area = |bounds: Bounds| (bounds[2] - bounds[0]) * (bounds[3] - bounds[1]);
+    across * down / (area(a) + area(b) - across * down)
+}
+
 pub(crate) fn edges(points: impl IntoIterator<Item = [f32; 2]>) -> Bounds {
     let none = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
     let widen = |[left, top, right, bottom]: Bounds, [x, y]: [f32; 2]| {
@@ -28,6 +35,12 @@ pub(crate) fn edges(points: impl IntoIterator<Item = [f32; 2]>) -> Bounds {
 }
 
 impl Region {
+    pub(crate) fn bounds(&self) -> Bounds {
+        let [x, y] = self.centre;
+        let half = self.side / 2.0;
+        [x - half, y - half, x + half, y + half]
+    }
+
     pub(crate) fn place(&self, [x, y, z]: [f32; 3], side: usize) -> [f32; 3] {
         let (sin, cos) = self.turn.sin_cos();
         let scale = self.side / side as f32;

@@ -4,17 +4,21 @@ use crate::picture::{Edge, Picture, Region};
 pub(crate) const ROOM: f32 = 1.5;
 const SIDE: usize = 128;
 const SURE: f32 = 0.5;
-const FINE_ANCHORS: usize = 512;
+const CELLS: usize = SIDE / 8;
 
-pub(crate) fn sure(logit: f32) -> bool {
-    1.0 / (1.0 + (-logit).exp()) > SURE
+pub(crate) fn chance(logit: f32) -> f32 {
+    1.0 / (1.0 + (-logit).exp())
 }
 
-fn anchor(index: usize) -> [f32; 2] {
-    let (cell, cells) = if index < FINE_ANCHORS {
-        (index / 2, 16)
+pub(crate) fn sure(logit: f32) -> bool {
+    chance(logit) > SURE
+}
+
+pub(crate) fn anchor(index: usize, fine: usize) -> [f32; 2] {
+    let (cell, cells) = if index < fine * fine * 2 {
+        (index / 2, fine)
     } else {
-        ((index - FINE_ANCHORS) / 6, 8)
+        ((index - fine * fine * 2) / 6, fine / 2)
     };
     [
         ((cell % cells) as f32 + 0.5) / cells as f32,
@@ -34,7 +38,7 @@ pub(crate) fn find(finder: &mut Net, picture: &Picture<'_>) -> Option<Region> {
         return None;
     }
     let raw = &finder.output(0)[best * 16..best * 16 + 16];
-    let [x, y] = anchor(best);
+    let [x, y] = anchor(best, CELLS);
     let scale = SIDE as f32;
     let spot = |across: f32, down: f32| {
         [
@@ -56,9 +60,10 @@ mod tests {
 
     #[test]
     fn anchors_sit_mid_cell() {
-        assert_eq!(anchor(0), [1.0 / 32.0, 1.0 / 32.0]);
-        assert_eq!(anchor(511), [31.0 / 32.0, 31.0 / 32.0]);
-        assert_eq!(anchor(512), [1.0 / 16.0, 1.0 / 16.0]);
-        assert_eq!(anchor(895), [15.0 / 16.0, 15.0 / 16.0]);
+        assert_eq!(anchor(0, 16), [1.0 / 32.0, 1.0 / 32.0]);
+        assert_eq!(anchor(511, 16), [31.0 / 32.0, 31.0 / 32.0]);
+        assert_eq!(anchor(512, 16), [1.0 / 16.0, 1.0 / 16.0]);
+        assert_eq!(anchor(895, 16), [15.0 / 16.0, 15.0 / 16.0]);
+        assert_eq!(anchor(2015, 24), [23.0 / 24.0, 23.0 / 24.0]);
     }
 }

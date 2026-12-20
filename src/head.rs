@@ -11,13 +11,13 @@ pub struct Head {
     pub roll: f32,
 }
 
-type Point = [f32; 3];
+pub(crate) type Point = [f32; 3];
 
-fn between(from: Point, to: Point) -> Point {
+pub(crate) fn between(from: Point, to: Point) -> Point {
     [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 }
 
-fn cross(a: Point, b: Point) -> Point {
+pub(crate) fn cross(a: Point, b: Point) -> Point {
     [
         a[1] * b[2] - a[2] * b[1],
         a[2] * b[0] - a[0] * b[2],
@@ -25,7 +25,7 @@ fn cross(a: Point, b: Point) -> Point {
     ]
 }
 
-fn unit(a: Point) -> Point {
+pub(crate) fn unit(a: Point) -> Point {
     let length = (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]).sqrt();
     a.map(|part| part / length)
 }
