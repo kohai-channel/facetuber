@@ -3,6 +3,7 @@ use crate::finder::{ROOM, sure};
 use crate::head::{self, Head};
 use crate::picture::{Edge, Picture, Region, edges};
 use crate::shape::{SHAPES, SUBSET, Shape};
+use crate::smooth::Smooth;
 
 pub(crate) const RIGHT_EYE: usize = 33;
 pub(crate) const LEFT_EYE: usize = 263;
@@ -50,6 +51,8 @@ pub(crate) fn read(
     gestures: &mut Net,
     picture: &Picture<'_>,
     region: Region,
+    smooth: &mut Smooth,
+    waited: Option<f32>,
 ) -> Option<(Face, Region)> {
     picture.fill(region, SIDE, (0.0, 1.0), Edge::Stretched, mesh.input());
     if !mesh.run() || !sure(mesh.output(1)[0]) {
@@ -57,8 +60,9 @@ pub(crate) fn read(
     }
     let (raw, _) = mesh.output(0).as_chunks::<3>();
     let placed = raw.iter().map(|&mark| region.place(mark, SIDE));
-    let marks: Vec<[f32; 3]> = placed.take(MARKS).collect();
+    let mut marks: Vec<[f32; 3]> = placed.take(MARKS).collect();
     let next = around(&marks);
+    smooth.apply(waited, &mut marks);
     let (pairs, _) = gestures.input().as_chunks_mut::<2>();
     for (pair, index) in pairs.iter_mut().zip(SUBSET) {
         *pair = [marks[index][0], marks[index][1]];

@@ -6,12 +6,15 @@ mod mesh;
 mod palm;
 mod picture;
 mod shape;
+mod smooth;
 
 use std::path::Path;
+use std::time::Instant;
 
 use engine::{Engine, Net};
 use palm::HANDS;
 use picture::{Region, overlap};
+use smooth::Smooth;
 
 pub use hand::{HAND_BONES, Hand};
 pub use head::Head;
@@ -35,7 +38,8 @@ pub struct Tracker {
     finder: Net,
     mesh: Net,
     gestures: Net,
-    region: Option<Region>,
+    followed: Option<(Region, Instant)>,
+    smooth: Smooth,
 }
 
 impl Tracker {
@@ -45,17 +49,26 @@ impl Tracker {
             finder: engine.net(&FINDER.0)?,
             mesh: engine.net(&MESH.0)?,
             gestures: engine.net(&GESTURES.0)?,
-            region: None,
+            followed: None,
+            smooth: Smooth::default(),
         })
     }
 
     pub fn track(&mut self, picture: &Picture<'_>) -> Option<Face> {
-        let region = match self.region.take() {
-            Some(region) => region,
-            None => finder::find(&mut self.finder, picture)?,
+        let now = Instant::now();
+        let (region, waited) = match self.followed.take() {
+            Some((region, seen)) => (region, Some(now.duration_since(seen).as_secs_f32())),
+            None => (finder::find(&mut self.finder, picture)?, None),
         };
-        let (face, next) = mesh::read(&mut self.mesh, &mut self.gestures, picture, region)?;
-        self.region = Some(next);
+        let (face, next) = mesh::read(
+            &mut self.mesh,
+            &mut self.gestures,
+            picture,
+            region,
+            &mut self.smooth,
+            waited,
+        )?;
+        self.followed = Some((next, now));
         Some(face)
     }
 }

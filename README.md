@@ -27,6 +27,10 @@ if let Some(face) = tracker.track(&picture) {
 - `Picture::new` takes rows of 8-bit RGB with no padding.
 - `Tracker::track` searches the whole picture for a face once and then follows it from one
   picture to the next. It searches again after losing it.
+- While it follows a face it steadies the points with the One Euro filter and the settings
+  MediaPipe uses on live video, so the points, the gestures and the head tremble less on a still
+  face and keep up with a quick move. The filter reads the clock at each call: call `track` once
+  per camera picture, as the pictures arrive.
 - `face.marks` holds the 478 points: x and y in picture pixels, and a depth in the same unit
   that grows away from the camera.
 - `face.shape` gives one of the 52 gestures, from 0 to 1.
