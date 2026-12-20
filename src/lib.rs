@@ -13,9 +13,9 @@ use engine::{Engine, Net};
 use palm::HANDS;
 use picture::{Region, overlap};
 
-pub use hand::Hand;
+pub use hand::{HAND_BONES, Hand};
 pub use head::Head;
-pub use mesh::Face;
+pub use mesh::{FACE_OUTLINES, Face};
 pub use picture::Picture;
 pub use shape::Shape;
 

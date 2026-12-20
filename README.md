@@ -33,6 +33,9 @@ if let Some(face) = tracker.track(&picture) {
 - `face.head()` gives degrees. `yaw` grows as the face turns towards the right edge of the
   picture, `pitch` as it looks up and `roll` as it tilts clockwise. They come from four points
   that do not move with the jaw, set against the same points of MediaPipe's resting face.
+- `FACE_OUTLINES` lists the points that draw the face as open lines: the oval, the upper and
+  lower edge of each eye, brow and lip, and both irises. The oval and the irises end on the
+  point they start from. `HAND_BONES` does the same for a hand.
 - Unix only for now: the library is opened with `dlopen`.
 
 Hands are a tracker of their own, so a program that tracks only the face loads no hand model:
