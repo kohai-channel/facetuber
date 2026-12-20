@@ -23,6 +23,15 @@ const NEAR: f32 = 0.2;
 const NEAR_MARKS: usize = 10;
 const SHARED: f32 = 0.2;
 
+pub const HAND_BONES: [&[usize]; 6] = [
+    &[0, 1, 2, 3, 4],
+    &[0, 5, 6, 7, 8],
+    &[5, 9, 10, 11, 12],
+    &[9, 13, 14, 15, 16],
+    &[13, 17, 18, 19, 20],
+    &[0, 17],
+];
+
 pub struct Hand {
     pub marks: [Point; MARKS],
     pub right: bool,
