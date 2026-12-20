@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.95"
 description = "Face points, gestures, head angles and hands from a camera picture"
 license = "(MIT OR Apache-2.0) AND Apache-2.0"
+repository = "https://github.com/kohai-channel/facetuber"
 keywords = ["vtuber", "face-tracking", "hand-tracking"]
 categories = ["computer-vision"]
 
