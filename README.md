@@ -54,3 +54,9 @@ Running the models takes TensorFlow Lite's C library, which is not part of the c
 ## Tests
 
 `cargo test` runs the unit tests. Five more run the models and need `local/libtensorflowlite_c.so`; three of them also read `portrait.jpg`, `victory.jpg` and `left_hands.jpg` from MediaPipe's test assets, decoded to raw RGB as `local/portrait.rgb`, `local/victory.rgb` and `local/left_hands.rgb`. Run them with `cargo test -- --ignored`.
+
+## License
+
+Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option. The models in `models/` and the point lists in the code come from Google's MediaPipe, under Apache License 2.0.
+
+facetuber is not affiliated with Google.
