@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/kohai-channel/facetuber/compare/v0.1.0...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* run a TensorFlow Lite model of the caller with Net ([53e4015](https://github.com/kohai-channel/facetuber/commit/53e401509a1a8125b0a7f11588134d8acd5e0495))
+
 ## 0.1.0 (2026-12-20)
 
 
