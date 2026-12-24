@@ -32,6 +32,7 @@ Each call takes one camera picture as rows of 8-bit RGB. A face comes back as 47
 - Hands are a tracker of their own: a program that only needs the face loads no hand model.
 - `FACE_OUTLINES` and `HAND_BONES` list the points to join to draw what the tracker sees.
 - The models are built into the crate, so nothing is downloaded at run time.
+- `Net::open` runs a TensorFlow Lite model of your own on the same library: fill `input()`, call `run()` and read `output(0)`.
 
 ## Install
 
@@ -53,7 +54,7 @@ Running the models takes TensorFlow Lite's C library, which is not part of the c
 
 ## Tests
 
-`cargo test` runs the unit tests. Five more run the models and need `local/libtensorflowlite_c.so`; three of them also read `portrait.jpg`, `victory.jpg` and `left_hands.jpg` from MediaPipe's test assets, decoded to raw RGB as `local/portrait.rgb`, `local/victory.rgb` and `local/left_hands.rgb`. Run them with `cargo test -- --ignored`.
+`cargo test` runs the unit tests. Six more run the models and need `local/libtensorflowlite_c.so`; three of them also read `portrait.jpg`, `victory.jpg` and `left_hands.jpg` from MediaPipe's test assets, decoded to raw RGB as `local/portrait.rgb`, `local/victory.rgb` and `local/left_hands.rgb`. Run them with `cargo test -- --ignored`.
 
 ## License
 

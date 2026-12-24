@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use facetuber::{Hand, Hands, Picture, Shape, Tracker};
+use facetuber::{Hand, Hands, Net, Picture, Shape, Tracker};
 
 const WIDTH: usize = 820;
 const HEIGHT: usize = 1024;
@@ -52,6 +52,26 @@ fn finds_no_face_in_the_dark() {
     let picture = Picture::new(&rgb, WIDTH, HEIGHT).unwrap();
     let mut tracker = Tracker::open(&local("libtensorflowlite_c.so")).unwrap();
     assert!(tracker.track(&picture).is_none());
+}
+
+#[repr(align(16))]
+struct Model<Bytes: ?Sized>(Bytes);
+
+static GESTURES: &Model<[u8]> = &Model(*include_bytes!("../models/face_blendshapes.tflite"));
+
+#[test]
+#[ignore = "needs local/libtensorflowlite_c.so"]
+fn runs_a_model_of_the_caller() {
+    let library = local("libtensorflowlite_c.so");
+    assert!(Net::open(&library, b"not a model").is_none());
+    let mut net = Net::open(&library, &GESTURES.0).unwrap();
+    for (at, value) in net.input().iter_mut().enumerate() {
+        *value = (at as f32 * 0.7).sin();
+    }
+    assert!(net.run());
+    let shapes = net.output(0);
+    assert_eq!(shapes.len(), 52);
+    assert!(shapes.iter().all(|value| (0.0..=1.0).contains(value)));
 }
 
 fn settled(file: &str, width: usize, height: usize) -> Vec<(bool, [[f32; 2]; 3], [f32; 5])> {

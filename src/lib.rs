@@ -11,11 +11,12 @@ mod smooth;
 use std::path::Path;
 use std::time::Instant;
 
-use engine::{Engine, Net};
+use engine::Engine;
 use palm::HANDS;
 use picture::{Region, overlap};
 use smooth::Smooth;
 
+pub use engine::Net;
 pub use hand::{HAND_BONES, Hand};
 pub use head::Head;
 pub use mesh::{FACE_OUTLINES, Face};
