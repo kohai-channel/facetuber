@@ -1,8 +1,7 @@
-use std::ffi::{CStr, CString, c_void};
-use std::os::unix::ffi::OsStrExt;
+use std::ffi::c_void;
 use std::path::Path;
 
-type Handle = *mut c_void;
+use crate::library::{self, Handle, symbol};
 
 const FLOAT32: i32 = 1;
 
@@ -41,22 +40,10 @@ pub struct Net {
     interpreter: Handle,
 }
 
-unsafe fn symbol<T: Copy>(library: Handle, name: &CStr) -> Option<T> {
-    // SAFETY: `library` is a live handle from `dlopen` and `name` is a C string.
-    let found = unsafe { libc::dlsym(library, name.as_ptr()) };
-    // SAFETY: the caller names a symbol whose C signature is `T`, a function pointer.
-    (!found.is_null()).then(|| unsafe { std::mem::transmute_copy(&found) })
-}
-
 impl Engine {
     pub(crate) fn open(library: &Path) -> Option<Engine> {
-        let path = CString::new(library.as_os_str().as_bytes()).ok()?;
-        // SAFETY: `path` is a C string; the library's initialisers are trusted as the caller's own.
-        let library = unsafe { libc::dlopen(path.as_ptr(), libc::RTLD_NOW) };
-        if library.is_null() {
-            return None;
-        }
-        // SAFETY: each name is paired with its signature in the library's C header.
+        let library = library::open(library)?;
+        // SAFETY: the library is open, and each name is paired with its signature in its C header.
         let calls = unsafe {
             Calls {
                 model: symbol(library, c"TfLiteModelCreate")?,

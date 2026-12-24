@@ -2,7 +2,7 @@
 
 Face and hand tracking for VTuber apps, in Rust, on one CPU core.
 
-> **Status:** pre-release, and the API can still change. Face points, gestures, head angles and hands work today on Linux.
+> **Status:** pre-release, and the API can still change. Face points, gestures, head angles and hands work today on Linux. On Windows and macOS it builds and loads the library, but nobody has run the models there yet.
 
 ```rust
 use std::path::Path;

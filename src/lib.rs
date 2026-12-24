@@ -2,6 +2,7 @@ mod engine;
 mod finder;
 mod hand;
 mod head;
+mod library;
 mod mesh;
 mod palm;
 mod picture;

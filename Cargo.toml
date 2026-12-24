@@ -9,7 +9,7 @@ repository = "https://github.com/kohai-channel/facetuber"
 keywords = ["vtuber", "face-tracking", "hand-tracking"]
 categories = ["computer-vision"]
 
-[dependencies]
+[target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [lints.rust]
