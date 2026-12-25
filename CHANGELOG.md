@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kohai-channel/facetuber/compare/v0.2.0...v0.3.0) (2026-12-25)
+
+
+### Features
+
+* load the library on Windows, and check every change on Windows and macOS too ([6053a4a](https://github.com/kohai-channel/facetuber/commit/6053a4a19e0f3f1f61843a23f79b5065e9b1059c))
+
 ## [0.2.0](https://github.com/kohai-channel/facetuber/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
